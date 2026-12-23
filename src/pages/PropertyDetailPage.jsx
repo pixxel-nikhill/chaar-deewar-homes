@@ -20,7 +20,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
-import { apiGet } from '../lib/api.js';
+import { apiGet, normalizeProperty } from '../lib/api.js';
 import { buildWhatsAppUrl } from '../lib/constants.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import ImageGallery from '../components/ImageGallery.jsx';
@@ -50,8 +50,8 @@ export default function PropertyDetailPage({ setPropertyContext }) {
       try {
         const res = await apiGet(`/api/properties/${encodeURIComponent(slug)}`);
         if (!active) return;
-        setProperty(res.property);
-        setRelated(res.related || []);
+        setProperty(normalizeProperty(res.property));
+        setRelated((res.related || []).map(normalizeProperty));
         setPropertyContext?.(res.property?.name || null);
       } catch {
         // Fallback lookup against already loaded properties

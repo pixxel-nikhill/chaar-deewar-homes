@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { apiGet } from '../lib/api.js';
+import { apiGet, normalizeProperty, normalizeSettings } from '../lib/api.js';
 import { DEFAULT_BRAND_SETTINGS, FALLBACK_PROPERTIES } from '../lib/constants.js';
 
 const SiteContext = createContext(null);
@@ -15,14 +15,16 @@ export function SiteProvider({ children }) {
     try {
       const data = await apiGet('/api/settings');
       if (data?.settings) {
-        setSettings({
-          ...DEFAULT_BRAND_SETTINGS,
-          ...data.settings,
-          contactNumbers:
-            Array.isArray(data.settings.contactNumbers) && data.settings.contactNumbers.length > 0
-              ? data.settings.contactNumbers
-              : DEFAULT_BRAND_SETTINGS.contactNumbers,
-        });
+        setSettings(
+          normalizeSettings({
+            ...DEFAULT_BRAND_SETTINGS,
+            ...data.settings,
+            contactNumbers:
+              Array.isArray(data.settings.contactNumbers) && data.settings.contactNumbers.length > 0
+                ? data.settings.contactNumbers
+                : DEFAULT_BRAND_SETTINGS.contactNumbers,
+          })
+        );
       }
       setDbConnected(Boolean(data?.dbConnected));
     } catch {
@@ -38,9 +40,13 @@ export function SiteProvider({ children }) {
         // When DB is connected and has listings, show them.
         // If preview mode, keep curated 2 fallback properties.
         if (data.source === 'mongodb') {
-          setProperties(data.properties);
+          setProperties(data.properties.map(normalizeProperty));
         } else {
-          setProperties(data.properties.length > 0 ? data.properties : FALLBACK_PROPERTIES);
+          setProperties(
+            (data.properties.length > 0 ? data.properties : FALLBACK_PROPERTIES).map(
+              normalizeProperty
+            )
+          );
         }
         setDataSource(data.source || 'preview');
       }

@@ -21,7 +21,15 @@ import {
   Star,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
-import { apiGet, apiJson, apiUpload, getAdminToken, setAdminToken } from '../lib/api.js';
+import {
+  apiGet,
+  apiJson,
+  apiUpload,
+  getAdminToken,
+  setAdminToken,
+  resolveMediaUrl,
+  API_BASE_URL,
+} from '../lib/api.js';
 import { compressImageClient } from '../lib/compressClient.js';
 import { STATUS_PRESETS, JAIPUR_NEIGHBORHOODS, formatBytes } from '../lib/constants.js';
 import StatusBadge from '../components/StatusBadge.jsx';
@@ -253,7 +261,14 @@ export default function AdminPage() {
 
       setForm((prev) => ({
         ...prev,
-        images: [...prev.images, ...uploaded.map(({ imageId, url, alt }) => ({ imageId, url, alt }))],
+        images: [
+          ...prev.images,
+          ...uploaded.map(({ imageId, url, alt }) => ({
+            imageId,
+            url: resolveMediaUrl(url),
+            alt,
+          })),
+        ],
       }));
       setCompressionSummary((prev) => [...prev, ...uploaded]);
       showToast(
@@ -283,6 +298,13 @@ export default function AdminPage() {
       const payload = {
         ...form,
         price: Number(form.price) || 0,
+        images: (form.images || []).map((img) => ({
+          ...img,
+          url:
+            API_BASE_URL && typeof img.url === 'string' && img.url.startsWith(`${API_BASE_URL}/api/`)
+              ? img.url.slice(API_BASE_URL.length)
+              : img.url,
+        })),
         highlights: form.highlights.split('\n').map((s) => s.trim()).filter(Boolean),
         amenities: form.amenities.split(',').map((s) => s.trim()).filter(Boolean),
         nearbyLandmarks: form.nearbyLandmarks.split('\n').map((s) => s.trim()).filter(Boolean),
