@@ -2,8 +2,8 @@ const TOKEN_KEY = 'cdh_admin_token';
 
 // Leave empty in local dev so Vite's /api proxy handles requests.
 // In production (when frontend & backend are hosted separately), set:
-//   VITE_API_URL=https://your-backend-domain.com
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+//   MY_API_URL=https://your-backend-domain.com
+export const API_BASE_URL = (import.meta.env.MY_API_URL || '').trim().replace(/\/+$/, '');
 
 export function apiUrl(path = '') {
   if (!path) return '';
